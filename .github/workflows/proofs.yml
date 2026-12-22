@@ -1,0 +1,50 @@
+name: Engine proofs
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['README.md', 'NOTICE', 'LICENSE*', 'AGENTS.md', 'CLAUDE.md']
+  pull_request:
+    paths-ignore: ['README.md', 'NOTICE', 'LICENSE*', 'AGENTS.md', 'CLAUDE.md']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      CARGO_NET_GIT_FETCH_WITH_CLI: "true"
+      RUSTUP_TOOLCHAIN: 1.94.0
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Install the Lean toolchain manager
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends elan
+          elan toolchain install "$(cat lean-toolchain)"
+          lean --version
+      - name: Install Socket Firewall
+        env:
+          SFW_SHA256: 4dc46b626a7c5b81c0b54e1984ee53be5a628dbfb2f55ab14e9b04c8a134db6a
+          SFW_URL: https://github.com/SocketDev/sfw-free/releases/download/v1.13.1/sfw-free-linux-x86_64
+        run: |
+          mkdir -p "$RUNNER_TEMP/bin"
+          curl --fail --location --proto '=https' --tlsv1.2 \
+            "$SFW_URL" \
+            --output "$RUNNER_TEMP/sfw"
+          echo "$SFW_SHA256  $RUNNER_TEMP/sfw" | sha256sum --check -
+          install -m 0755 "$RUNNER_TEMP/sfw" "$RUNNER_TEMP/bin/sfw"
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+
+      - name: Prepare pinned public inputs
+        run: |
+          rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal
+          python3 prepare.py
+          cd ../truco-engine
+          sfw cargo fetch --locked
+          python3 scripts/sync_spec.py --source ../truco-spec
+      - run: make check

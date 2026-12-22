@@ -1,0 +1,209 @@
+#!/usr/bin/env python3
+"""Extract the ordered legal-action menu of engine.rs into Lean.
+
+The supported Rust grammar is deliberately limited to the complete reviewed
+legal_actions function. The full-body pattern checks the branches, calls,
+errors, conditions, and vector construction; enum constructors and their
+ordering are read from the source. Changes outside this grammar fail closed.
+The helper calls refer to the separately checked typed transition model.
+"""
+from __future__ import annotations
+
+import argparse
+from pathlib import Path
+import re
+
+HERE = Path(__file__).resolve().parent
+SOURCE = HERE.parent / "truco-engine/crates/truco-engine/src"
+OUTPUT = HERE / "Truco/RustMenus.lean"
+
+TOKEN = re.compile(
+    r'"(?:\\.|[^"\\])*"|//[^\n]*|/\*[\s\S]*?\*/|[A-Za-z_]\w*|[0-9]+|::|!=|->|[^\s]'
+)
+SIGNATURE = "pub fn legal_actions(&self, player: Player) -> Result<Vec<Action>, EngineError> {"
+CONSTANT_ACTIONS = {
+    "AcceptEleven": ".acceptEleven",
+    "FoldEleven": ".foldEleven",
+    "AcceptRaise": ".acceptRaise",
+    "Fold": ".fold",
+    "ConcedeHand": ".concede",
+}
+CARD_ACTIONS = {"PlayFaceUp": "false", "PlayFaceDown": "true"}
+
+# Placeholders identify action occurrences inside the otherwise exact grammar.
+# The tokenizer preserves string literals and token boundaries and tolerates
+# whitespace changes only. Comments inside the function are unsupported.
+BODY = """
+    self.ensure_active_turn(player)?;
+    if let Some(decision) = &self.state.pending_decision {
+        if decision.player != player {
+            return Err(EngineError::ActOutOfTurn);
+        }
+        return Ok(vec![DECISION_VECTOR]);
+    }
+    if let Some(pending_raise) = &self.state.pending_raise {
+        let mut actions = vec![PENDING_VECTOR];
+        if self.re_raise_available(player) {
+            let next_value = next_raise_after(pending_raise.to)
+                .expect("re-raise should have a next ladder step");
+            actions.push(Action::PENDING_RAISE { to: next_value });
+        }
+        return Ok(actions);
+    }
+    let mut actions = Vec::new();
+    for card in self.state.hands.player(player) {
+        actions.push(Action::FIRST_CARD {
+            card_id: card.id.clone(),
+        });
+        if self.hidden_play_allowed() {
+            actions.push(Action::HIDDEN_CARD {
+                card_id: card.id.clone(),
+            });
+        }
+    }
+    if self.raise_available(player) {
+        if let Some(next_value) = next_raise_after(self.state.hand_value) {
+            actions.push(Action::PLAY_RAISE { to: next_value });
+        }
+    }
+    actions.push(Action::FINAL_ACTION);
+    Ok(actions)
+"""
+
+
+def tokens(source: str) -> list[str]:
+    return TOKEN.findall(source)
+
+
+def token_text(source: str) -> str:
+    return " ".join(tokens(source))
+
+
+def function_body(source: str) -> str:
+    signature = tokens(SIGNATURE)
+    source_tokens = tokens(source)
+    starts = [
+        i + len(signature)
+        for i in range(len(source_tokens) - len(signature) + 1)
+        if source_tokens[i : i + len(signature)] == signature
+    ]
+    if len(starts) != 1:
+        raise ValueError("expected exactly one supported legal_actions signature")
+
+    start = starts[0]
+    depth = 1
+    for i in range(start, len(source_tokens)):
+        depth += (source_tokens[i] == "{") - (source_tokens[i] == "}")
+        if depth == 0:
+            return " ".join(source_tokens[start:i])
+    raise ValueError("unclosed legal_actions function body")
+
+
+def parse_menu(source: str) -> dict[str, str]:
+    vector = r"Action :: [A-Za-z_][A-Za-z_0-9]*(?: , Action :: [A-Za-z_][A-Za-z_0-9]*)*(?: ,)?"
+    ident = r"[A-Za-z_][A-Za-z_0-9]*"
+    placeholders = {
+        "DECISION_VECTOR": vector,
+        "PENDING_VECTOR": vector,
+        "PENDING_RAISE": ident,
+        "FIRST_CARD": ident,
+        "HIDDEN_CARD": ident,
+        "PLAY_RAISE": ident,
+        "FINAL_ACTION": ident,
+    }
+    pattern = re.escape(token_text(BODY))
+    for label, grammar in placeholders.items():
+        pattern = pattern.replace(re.escape(label), rf"(?P<{label}>{grammar})", 1)
+    result = re.fullmatch(pattern, function_body(source))
+    if result is None:
+        raise ValueError("unsupported legal_actions body; review the menu translation")
+
+    parsed = result.groupdict()
+    for label in ("PENDING_RAISE", "PLAY_RAISE"):
+        if parsed[label] != "Raise":
+            raise ValueError(f"unsupported raise action {parsed[label]}")
+    return parsed
+
+
+def action_list(value: str) -> str:
+    names = re.findall(r"Action :: (\w+)", value)
+    return "[" + ",".join(CONSTANT_ACTIONS[name] for name in names) + "]"
+
+
+def translate(source: str) -> str:
+    parsed = parse_menu(source)
+    decision = action_list(parsed["DECISION_VECTOR"])
+    pending = action_list(parsed["PENDING_VECTOR"])
+    first = CARD_ACTIONS[parsed["FIRST_CARD"]]
+    hidden = CARD_ACTIONS[parsed["HIDDEN_CARD"]]
+    final = CONSTANT_ACTIONS[parsed["FINAL_ACTION"]]
+
+    return f"""-- Generated by menu_extract.py from engine.rs::legal_actions.
+-- The whole function body must match the supported grammar.
+import Truco.RustDispatch
+
+namespace Truco.RustMenus
+
+open Engine RustTransitionModel RustResponseEquivalence
+
+/-- The Rust menu vector, generated in its original source order. -/
+def legal (h : Hand) (p : Seat) : Except Error (List Action) :=
+  match RustDispatch.guardTurn h p with
+  | .error e => .error e
+  | .ok () => match h.phase with
+    | .decision q =>
+      if q ≠ p then .error .outOfTurn else .ok {decision}
+    | .pending o =>
+      let actions := {pending}
+      if RustExtracted.reRaiseAvailableRaw (pending h) h.last p then
+        .ok (actions ++ ((RustExtracted.nextRaise o.target.points).map Action.raiseTo).toList)
+      else .ok actions
+    | _ =>
+      let cardActions := (h.hands p).flatMap fun c =>
+        if hiddenAllowed h then [.card c.id {first},.card c.id {hidden}] else [.card c.id {first}]
+      let raises := if RustExtracted.raiseAvailableRaw (pending h) (decision h) h.stake.points h.score h.last p then ((RustExtracted.nextRaise h.stake.points).map Action.raiseTo).toList else []
+      .ok (cardActions ++ raises ++ [{final}])
+
+/-- The generated menu agrees with the independently reviewed transition
+model, including order and out-of-turn errors. -/
+theorem legal_eq (h : Hand) (p : Seat) :
+    legal h p = RustTransitionModel.legal h p := by
+  unfold legal RustTransitionModel.legal
+  rw [RustDispatch.guard_eq, reraise_guard]
+  by_cases act : h.actor = some p
+  · rw [raise_guard h p act]
+    rfl
+  · have denied : ∃ e, ensureActive h p = .error e := by
+      cases ph : h.phase <;>
+        simp [ensureActive, ph, RustTransitionEquivalence.next_player, act]
+    obtain ⟨e, err⟩ := denied
+    rw [err]
+
+/-- The generated menu agrees with the executable Lean legal-action query
+on all valid typed hands and seats. -/
+theorem legal_query (h : Hand) (p : Seat) (v : Valid h) :
+    legal h p = h.query p := by
+  rw [legal_eq,RustTransitionEquivalence.legal_actions h p v]
+
+end Truco.RustMenus
+"""
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--source", type=Path, default=SOURCE, help="Rust crate source directory")
+    parser.add_argument("--write", action="store_true", help="regenerate the Lean module")
+    args = parser.parse_args()
+    try:
+        output = translate((args.source / "engine.rs").read_text())
+        if args.write:
+            OUTPUT.write_text(output)
+        elif not OUTPUT.is_file() or OUTPUT.read_text() != output:
+            raise ValueError("generated menu differs; inspect menu extraction and regenerate")
+    except (OSError, ValueError, KeyError) as error:
+        parser.exit(1, f"{error}\n")
+    print("Checked ordered legal_actions menu and generated Lean module")
+
+
+if __name__ == "__main__":
+    main()

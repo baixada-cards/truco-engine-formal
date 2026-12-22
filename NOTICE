@@ -1,0 +1,7 @@
+Truco engine formal verification
+Copyright 2026 Elvis Sikora and Baixada contributors
+
+The original verification code and documentation are licensed under Apache-2.0.
+Portions derived from the Truco Rust engine retain their MIT license
+(see LICENSE-engine-MIT). The Serde and serde_json excerpts and adaptations
+retain the MIT terms reproduced in LICENSE-serde-MIT.
