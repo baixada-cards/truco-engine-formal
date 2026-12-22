@@ -1,0 +1,48 @@
+name: Advance verified engine
+on:
+  schedule:
+    - cron: '23 3,15 * * *'
+  workflow_dispatch:
+  push:
+    paths: ['advance.py', 'test_advance.py', '.github/workflows/advance.yml']
+  pull_request:
+    paths: ['advance.py', 'test_advance.py', '.github/workflows/advance.yml']
+
+permissions:
+  contents: read
+
+concurrency: advance-verified-engine-${{ github.ref }}
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - run: python3 -m unittest test_advance
+  advance:
+    needs: test
+    permissions:
+      contents: write
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || github.event_name == 'schedule')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Verify immutable engine and contract inputs without running public code
+        run: python3 advance.py
+      - name: Update only the lock with a signed GitHub commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if git diff --quiet -- engine.lock.json; then exit 0; fi
+          gh api graphql -f query='mutation($input: CreateCommitOnBranchInput!) {
+            createCommitOnBranch(input: $input) { commit { oid url } }
+          }' -F input[branch][repositoryNameWithOwner]="$GITHUB_REPOSITORY" \
+            -F input[branch][branchName]=main -F input[expectedHeadOid]="$GITHUB_SHA" \
+            -F input[message][headline]="Advance verified engine to $(jq -r .engine engine.lock.json)" \
+            -F 'input[fileChanges][additions][][path]=engine.lock.json' \
+            -F "input[fileChanges][additions][][contents]=$(base64 -w0 engine.lock.json)"

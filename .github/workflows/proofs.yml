@@ -2,9 +2,9 @@ name: Engine proofs
 on:
   push:
     branches: [main]
-    paths-ignore: ['README.md', 'NOTICE', 'LICENSE*', 'AGENTS.md', 'CLAUDE.md']
+    paths-ignore: ['README.md', 'NOTICE', 'LICENSE*', 'AGENTS.md', 'CLAUDE.md', 'advance.py', 'test_advance.py', '.github/workflows/advance.yml']
   pull_request:
-    paths-ignore: ['README.md', 'NOTICE', 'LICENSE*', 'AGENTS.md', 'CLAUDE.md']
+    paths-ignore: ['README.md', 'NOTICE', 'LICENSE*', 'AGENTS.md', 'CLAUDE.md', 'advance.py', 'test_advance.py', '.github/workflows/advance.yml']
   workflow_dispatch:
 
 permissions:

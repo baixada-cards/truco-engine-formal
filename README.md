@@ -58,3 +58,13 @@ with Lean, including invalid inputs, imports, histories and public views.
 
 [Apache License 2.0](LICENSE) applies to the original verification work.
 See [NOTICE](NOTICE) for third-party terms.
+
+## Engine pull requests
+
+The [engine repository](https://github.com/baixada-cards/truco-engine)
+runs this verifier against changed proof inputs in a read-only job. Its
+verification revision is pinned in the engine tree. The self-test here
+uses the last verified engine and spec in `engine.lock.json`.
+Twice daily, or on manual dispatch, the pin updater checks each merged PR,
+its Git tree and the successful Engine proof job before recording the new
+revisions. To test the updater locally, run `python3 -m unittest test_advance`.
