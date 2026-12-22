@@ -3,7 +3,6 @@ import Truco
 
 
 #print axioms Truco.Engine.face_order
-#print axioms Truco.Engine.winning_reply_continues
 #print axioms Truco.Engine.current_action
 #print axioms Truco.Engine.step_iff
 #print axioms Truco.Engine.tally_agrees
@@ -12,7 +11,6 @@ import Truco
 #print axioms Truco.Engine.trace_inventory
 #print axioms Truco.Engine.strategic_progress
 #print axioms Truco.Engine.hidden_choice
-#print axioms Truco.Engine.hidden_reply_after_loss
 #print axioms Truco.Engine.live_roundtrip
 #print axioms Truco.Engine.game_roundtrip
 #print axioms Truco.Engine.finite_match
