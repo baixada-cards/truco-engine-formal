@@ -1,4 +1,5 @@
 """Locate locked Rust inputs for Lean. No Rust expressions are translated here."""
+import argparse
 import hashlib
 import json
 from pathlib import Path
@@ -94,5 +95,10 @@ def mir():
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--engine", type=Path, default=ENGINE)
+    args = parser.parse_args()
+    ENGINE = args.engine.resolve(strict=True)
     sources()
     mir()
+    write_input(LAKE / "engine-path", str(ENGINE).encode())

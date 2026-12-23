@@ -1,3 +1,4 @@
+import TrucoRust
 import Lean
 import Truco
 
@@ -21,19 +22,19 @@ end Truco.Coverage
 open Lean
 
 private def inventory : List (String × String × List (String × Name)) := [
-  ("actions.rs", include_str "../truco-engine/crates/truco-engine/src/actions.rs", [
+  ("actions.rs", include_str (Truco.RustInputs.root / "crates/truco-engine/src/actions.rs"), [
     ("is_strategic", ``Truco.RustAtomic.strategic_predicate)]),
-  ("cards.rs", include_str "../truco-engine/crates/truco-engine/src/cards.rs", [
+  ("cards.rs", include_str (Truco.RustInputs.root / "crates/truco-engine/src/cards.rs"), [
     ("index", ``Truco.VerifiedRules.rank_rule),
     ("next_for_manilha", ``Truco.VerifiedRules.manilha_rule),
     ("manilha_strength", ``Truco.VerifiedRules.suit_rule),
     ("is_manilha", ``Truco.HelperAudit.manilha)]),
-  ("state.rs", include_str "../truco-engine/crates/truco-engine/src/state.rs", [
+  ("state.rs", include_str (Truco.RustInputs.root / "crates/truco-engine/src/state.rs"), [
     ("player", ``Truco.ApiCorrespondence.hands_player),
     ("award", ``Truco.ApiCorrespondence.score_award)]),
-  ("error.rs", include_str "../truco-engine/crates/truco-engine/src/error.rs", [
+  ("error.rs", include_str (Truco.RustInputs.root / "crates/truco-engine/src/error.rs"), [
     ("code", ``Truco.ApiCorrespondence.error_code)]),
-  ("rules.rs", include_str "../truco-engine/crates/truco-engine/src/rules.rs", [
+  ("rules.rs", include_str (Truco.RustInputs.root / "crates/truco-engine/src/rules.rs"), [
     ("compare_plays", ``Truco.MoveAudit.Rules.checked_compare),
     ("decide_hand_winner", ``Truco.MoveAudit.Rules.checked_winner),
     ("expected_round_leader", ``Truco.MoveAudit.Rules.checked_expected_leader),
@@ -46,7 +47,7 @@ private def inventory : List (String × String × List (String × Name)) := [
     ("eleven_hand_decision_player", ``Truco.EngineMir.decision_eq),
     ("score_winner", ``Truco.EngineMir.winner_eq),
     ("compare_face_up_cards", ``Truco.InputCorrespondence.compare_face_up)]),
-  ("validation.rs", include_str "../truco-engine/crates/truco-engine/src/validation.rs", [
+  ("validation.rs", include_str (Truco.RustInputs.root / "crates/truco-engine/src/validation.rs"), [
     ("validate_state", ``Truco.ImportAudit.validate_direct_eq),
     ("validate_exported_normalized_state", ``Truco.VerifiedValidator.validate),
     ("normalize_state", ``Truco.RustNormalizeExtracted.normalize_eq),
@@ -69,7 +70,7 @@ private def inventory : List (String × String × List (String × Name)) := [
     ("is_player", ``Truco.EngineMir.valid_eq),
     ("raise_value_reachable_from", ``Truco.RustMatchImport.ladder),
     ("valid_completed_round_history", ``Truco.RustBoardExtracted.completed_round)]),
-  ("engine.rs", include_str "../truco-engine/crates/truco-engine/src/engine.rs", [
+  ("engine.rs", include_str (Truco.RustInputs.root / "crates/truco-engine/src/engine.rs"), [
     ("new_hand", ``Truco.RustLifecycle.new_hand_eq),
     ("from_state", ``Truco.ImportAudit.from_direct_eq),
     ("from_exported_state", ``Truco.ImportAudit.from_export_direct_eq),
@@ -103,7 +104,7 @@ private def inventory : List (String × String × List (String × Name)) := [
     ("resolve_round", ``Truco.EngineCorrespondence.resolve_round),
     ("end_hand", ``Truco.EngineCorrespondence.end_hand),
     ("filter_strategic_actions", ``Truco.EngineCorrespondence.strategic_filter)]),
-  ("game_match.rs", include_str "../truco-engine/crates/truco-engine/src/game_match.rs", [
+  ("game_match.rs", include_str (Truco.RustInputs.root / "crates/truco-engine/src/game_match.rs"), [
     ("from_state", ``Truco.ApiCorrespondence.match_from_state),
     ("new", ``Truco.RustLifecycle.initial_eq),
     ("score", ``Truco.InterfaceAudit.getters_eq),
@@ -124,7 +125,7 @@ private def inventory : List (String × String × List (String × Name)) := [
     ("active_hand", ``Truco.ApiCorrespondence.active_hand),
     ("active_hand_mut", ``Truco.ApiCorrespondence.active_hand),
     ("sync_from_active_hand", ``Truco.ApiCorrespondence.sync_from_active_hand)]),
-  ("api.rs", include_str "../truco-engine/crates/truco-engine/src/api.rs", [
+  ("api.rs", include_str (Truco.RustInputs.root / "crates/truco-engine/src/api.rs"), [
     ("new", ``Truco.RustApi.new_eq),
     ("from_state", ``Truco.ApiCorrespondence.api_from_state),
     ("public_view", ``Truco.RustApi.public_eq),
@@ -137,9 +138,9 @@ private def inventory : List (String × String × List (String × Name)) := [
     ("player_view_value", ``Truco.ValueAudit.player_value),
     ("apply_action_for_current_player", ``Truco.RustApi.current_eq),
     ("apply_action_for_current_player_value", ``Truco.ValueAudit.action_value)]),
-  ("engine_types.rs", include_str "../truco-engine/crates/truco-engine/src/engine_types.rs", []),
-  ("match_types.rs", include_str "../truco-engine/crates/truco-engine/src/match_types.rs", []),
-  ("lib.rs", include_str "../truco-engine/crates/truco-engine/src/lib.rs", [])]
+  ("engine_types.rs", include_str (Truco.RustInputs.root / "crates/truco-engine/src/engine_types.rs"), []),
+  ("match_types.rs", include_str (Truco.RustInputs.root / "crates/truco-engine/src/match_types.rs"), []),
+  ("lib.rs", include_str (Truco.RustInputs.root / "crates/truco-engine/src/lib.rs"), [])]
 
 private def functions (body : String) : List String :=
   let production := ((body.splitOn "#[cfg(test)]").headD "")

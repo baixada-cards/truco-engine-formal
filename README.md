@@ -48,6 +48,19 @@ export RUSTUP_TOOLCHAIN=1.94.0
 make check
 ```
 
+To use a Rust checkout elsewhere, run `make check ENGINE_DIR="/absolute/path/to/engine"`.
+The spec stays at `../truco-spec`. The harness checks the selected checkout against
+the pinned revision. Run `make proofs` with the same option after moving the checkout
+or changing compiler inputs. It refreshes the generated witnesses and records the
+absolute path in the ignored `.lake/engine-path` file. No source links are needed.
+
+Lake tracks the paths and bytes of Rust sources under `crates/truco-engine/src`,
+the Cargo lock, oracle, MIR and selected serde sources through `TrucoRust`.
+Any module reading these files must import `TrucoRust`. A plain `lake build`
+checks these dependencies but does not regenerate compiler output. The cache
+regression test changes bytes without changing timestamps and checks that Lean
+rejects the changed witnesses.
+
 The build prepares source and compiler inputs before running Lake. The audit
 checks the imported declarations against the standard Lean axioms of propositional
 extensionality, choice and quotient soundness. Coverage checks the 107 reviewed

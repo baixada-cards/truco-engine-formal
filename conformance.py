@@ -375,10 +375,11 @@ def main():
                         help="only check optional generators against the review tree")
     parser.add_argument("--checkouts", type=Path, default=HERE.parent,
                         help="directory containing clean truco-engine and truco-spec checkouts")
+    parser.add_argument("--engine", type=Path, help="override the Rust checkout directory")
     args = parser.parse_args()
     candidate = None if args.baseline else (args.candidate or (ENGINE_REV, SPEC_REV))
     spec = args.checkouts.resolve() / "truco-spec"
-    engine = args.checkouts.resolve() / "truco-engine"
+    engine = args.engine.resolve() if args.engine else args.checkouts.resolve() / "truco-engine"
     if args.check_legacy:
         check_legacy(engine / "crates/truco-engine/src")
         return

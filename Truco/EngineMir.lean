@@ -1,3 +1,4 @@
+import TrucoRust
 import Truco.Engine
 
 /-! Typed fragment of rustc MIR. Read-only Score projections use the two

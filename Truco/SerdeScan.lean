@@ -1,3 +1,4 @@
+import TrucoRust
 import Truco.ByteJson
 
 /-! Restricted, source-witnessed semantics for the slice reader, JSON

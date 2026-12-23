@@ -1,3 +1,4 @@
+import TrucoRust
 import Truco.VerifiedRules
 
 /-! Independently interpreted and compiled score predicates. The parser accepts
@@ -148,8 +149,8 @@ def parseDecision (limit : Nat) : Nat → List String → Option Decision
     | _ => none
   | _, _ => none
 
-def rulesSource : String := include_str "../../truco-engine/crates/truco-engine/src/rules.rs"
-def libSource : String := include_str "../../truco-engine/crates/truco-engine/src/lib.rs"
+def rulesSource : String := include_str (Truco.RustInputs.root / "crates/truco-engine/src/rules.rs")
+def libSource : String := include_str (Truco.RustInputs.root / "crates/truco-engine/src/lib.rs")
 
 def scoreLimit : Option Nat := do
   let tokens ← lex libSource

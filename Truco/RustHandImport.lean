@@ -1,3 +1,4 @@
+import TrucoRust
 import Truco.RustLifecycleSource
 
 /-! Public live-state constructor and validator. A typed hand has valid seat
@@ -109,7 +110,7 @@ theorem accepted_command_replay {h g : Hand} {l : Seat} {n : Option Seat} {c : C
 
 /-- Exact source witness for the public wrapper. The two revisions differ
 in whether normalization returns a Result. -/
-def validationSource : String := include_str "../../truco-engine/crates/truco-engine/src/validation.rs"
+def validationSource : String := include_str (Truco.RustInputs.root / "crates/truco-engine/src/validation.rs")
 
 def sourceSlice (source : String) (offset : Nat) (expected : String) : Prop :=
   ((source.toList.drop offset).take expected.toList.length) = expected.toList

@@ -1,3 +1,4 @@
+import TrucoRust
 import Truco.RustEquivalence
 
 /-! A kernel-reducible source parser and verified match-table compiler for a
@@ -169,7 +170,7 @@ theorem compile_correct (t : Table) (index : Nat) :
   | some name => exact compiled_entry t name
 
 /-- These are the exact source bytes supplied to the parser by Lean itself. -/
-def cardsSource : String := include_str "../../truco-engine/crates/truco-engine/src/cards.rs"
+def cardsSource : String := include_str (Truco.RustInputs.root / "crates/truco-engine/src/cards.rs")
 
 def cardTokens : Option (List String) := lex cardsSource
 

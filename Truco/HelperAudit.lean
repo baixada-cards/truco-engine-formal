@@ -1,3 +1,4 @@
+import TrucoRust
 import Truco.RustBiddingExtracted
 import Truco.RustAtomic
 import Truco.RustLifecycle
@@ -99,7 +100,7 @@ theorem manilha (t : Rank) (c : Card) :
 set_option maxRecDepth 100000
 set_option maxHeartbeats 5000000
 
-def errorSource := include_str "../../truco-engine/crates/truco-engine/src/error.rs"
+def errorSource := include_str (Truco.RustInputs.root / "crates/truco-engine/src/error.rs")
 
 theorem card_source : String.mk (VerifiedRules.cardsSource.toList.drop 2433) =
     r#"impl Card {

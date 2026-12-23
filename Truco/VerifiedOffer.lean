@@ -1,3 +1,4 @@
+import TrucoRust
 import Truco.VerifiedDispatch
 
 /-! A checked rendering witness for the Rust offer-creation method, followed
@@ -295,7 +296,7 @@ set_option maxHeartbeats 10000000 in
 theorem checked_counter_helper : recognizesHelper VerifiedDispatch.engineSource counterHeader counterRender = true := by decide
 
 /-- Rust `MATCH_TARGET` is also checked directly at the declaration. -/
-def librarySource : String := include_str "../../truco-engine/crates/truco-engine/src/lib.rs"
+def librarySource : String := include_str (Truco.RustInputs.root / "crates/truco-engine/src/lib.rs")
 
 def matchTargetDeclaration (source : String) : Bool :=
   (VerifiedDispatch.bodyLines source.toList).any (· == VerifiedDispatch.tokens "pub const MATCH_TARGET: u8 = 12;")

@@ -1,3 +1,4 @@
+import TrucoRust
 import Truco.VerifiedResponse
 
 /-! Exact render witnesses for the supported response syntax. The shared
@@ -86,8 +87,8 @@ theorem end_source : VerifiedDispatch.functionBody responseFragment endHeader = 
 
 /-- The symbolic eleven constants used by the rendered response operands are
 also checked against the actual rules file, and its initial-value alias. -/
-def rulesSource : String := include_str "../../truco-engine/crates/truco-engine/src/rules.rs"
-def libSource : String := include_str "../../truco-engine/crates/truco-engine/src/lib.rs"
+def rulesSource : String := include_str (Truco.RustInputs.root / "crates/truco-engine/src/rules.rs")
+def libSource : String := include_str (Truco.RustInputs.root / "crates/truco-engine/src/lib.rs")
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 10000000 in

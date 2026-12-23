@@ -1,3 +1,4 @@
+import TrucoRust
 import Truco.EngineMir
 import Truco.VerifiedDispatchParser
 import Truco.RustNormalizeExtracted
@@ -102,7 +103,7 @@ def sourceMatches (src : String) (pr : Syntax) : Bool :=
   methodMatches src normalizeHeader (renderNormalize pr)
 
 def actual : Syntax := ⟨0,1,[.dealer,.leader,.next,.last,.offer,.decision,.plays,.rounds],1,true,false⟩
-def candidateSource := include_str "../truco-engine/crates/truco-engine/src/validation.rs"
+def candidateSource := include_str (Truco.RustInputs.root / "crates/truco-engine/src/validation.rs")
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 10000000 in

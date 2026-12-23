@@ -1,3 +1,4 @@
+import TrucoRust
 import Truco.ImportAudit
 import Truco.RustViews
 import Truco.RustHandImport
@@ -7,7 +8,7 @@ import Truco.VerifiedValidator
 open Truco.VerifiedValidator
 set_option maxRecDepth 100000
 set_option maxHeartbeats 10000000
-def validationText := include_str "../truco-engine/crates/truco-engine/src/validation.rs"
+def validationText := include_str (Truco.RustInputs.root / "crates/truco-engine/src/validation.rs")
 theorem score_source : String.mk ((validationText.toList.drop 14301).take 290) = render score := by rfl
 theorem shared_source : String.mk ((validationText.toList.drop 14592).take 1616) = render shared := by rfl
 theorem live_source : String.mk ((validationText.toList.drop 2519).take 3905) = render live := by rfl

@@ -1,3 +1,4 @@
+import TrucoRust
 import Truco.RustDispatch
 
 /-! A kernel-computed parser for the restricted Rust action dispatcher. The
@@ -345,7 +346,7 @@ theorem parseProgram_sound {source : String} {program : Program} (ok : parseProg
 /-- The actual neighboring engine source (the checked candidate and the
 published pin share these two method bodies). No generated Python tokens are
 used by this definition. -/
-def engineSource : String := include_str "../../truco-engine/crates/truco-engine/src/engine.rs"
+def engineSource : String := include_str (Truco.RustInputs.root / "crates/truco-engine/src/engine.rs")
 
 def actualProgram : Program := ⟨⟨.handOver,.outOfTurn⟩,[
   ⟨⟨.up,some "card_id"⟩,.play "card_id" false⟩,

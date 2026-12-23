@@ -1,3 +1,4 @@
+import TrucoRust
 import Truco.RustMatchEquivalence
 import Truco.Replay
 import Truco.VerifiedMenu
@@ -172,7 +173,7 @@ def checkBody (source : String) (offset : Nat) (header body : String) : Bool :=
   let expected := (header ++ body ++ "\n    }").toList
   (source.toList.drop offset).take expected.length == expected
 
-def matchSource : String := include_str "../../truco-engine/crates/truco-engine/src/game_match.rs"
+def matchSource : String := include_str (Truco.RustInputs.root / "crates/truco-engine/src/game_match.rs")
 
 /-- Earlier constructor edits shift the unchanged view methods by 18
 characters in engine.rs and 104 in game_match.rs. Check the complete
