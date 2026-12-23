@@ -1,3 +1,4 @@
+import TrucoRust
 import Truco.VerifiedOffer
 
 /-! Kernel parser and vector semantics for the restricted `legal_actions`
@@ -223,8 +224,8 @@ def helpersChecked (src state rules lib : String) : Bool :=
   (bodyLines lib.toList).any (· == tokens "pub const RAISE_LADDER: [u8; 5] = [1, 3, 6, 9, 12];") &&
   VerifiedOffer.matchTargetDeclaration lib
 
-def stateSource : String := include_str "../../truco-engine/crates/truco-engine/src/state.rs"
-def rulesSource : String := include_str "../../truco-engine/crates/truco-engine/src/rules.rs"
+def stateSource : String := include_str (Truco.RustInputs.root / "crates/truco-engine/src/state.rs")
+def rulesSource : String := include_str (Truco.RustInputs.root / "crates/truco-engine/src/rules.rs")
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 10000000 in

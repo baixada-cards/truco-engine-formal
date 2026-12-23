@@ -1,3 +1,4 @@
+import TrucoRust
 import Truco.ByteJsonProof
 
 /-! A certificate for rustc's MIR of serde_json::read::decode_four_hex_digits.

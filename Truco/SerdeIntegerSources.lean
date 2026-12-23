@@ -1,3 +1,4 @@
+import TrucoRust
 import Truco.SerdeInteger
 
 /-! Exact source witnesses for the scalar unsigned-byte projection. Offsets
@@ -117,7 +118,7 @@ def coreVisitor := include_str "../.lake/serde_core/src/de/mod.rs"
 theorem rejectFloat_source : hasAt coreVisitor 54017
     "    fn visit_f64<E>(self, v: f64) -> Result<Self::Value, E>\n    where\n        E: Error,\n    {\n        Err(Error::invalid_type(Unexpected::Float(v), &self))\n    }" = true := by decide
 
-def lockSource := include_str "../../truco-engine/Cargo.lock"
+def lockSource := include_str (Truco.RustInputs.root / "Cargo.lock")
 
 theorem lockedJson_source : hasAt lockSource 6544
     "name = \"serde_json\"\nversion = \"1.0.157\"\nsource = \"registry+https://github.com/rust-lang/crates.io-index\"\nchecksum = \"debc07d7854b58dfc9e9b75c1ed833dbc8fa7e5a1458fc0c7e33d217567eb9cc\"" = true := by decide

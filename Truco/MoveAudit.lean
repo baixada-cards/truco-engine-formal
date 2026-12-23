@@ -1,3 +1,4 @@
+import TrucoRust
 import Truco.RustContract
 import Truco.VerifiedRulesScore
 
@@ -371,7 +372,7 @@ theorem full_step (h : Hand) (p : Seat) (a : Action) (v : Valid h) :
     rw [← RustDispatch.step_eq h p a v,← VerifiedDispatch.compiled_dispatch_eq]
     simp [VerifiedDispatch.runProgram,guard,Except.bind,Except.map]
 
-def validationSource := include_str "../../truco-engine/crates/truco-engine/src/validation.rs"
+def validationSource := include_str (Truco.RustInputs.root / "crates/truco-engine/src/validation.rs")
 
 /-- Both supported source revisions contain this entire method in the
 selected interval. Its third match arm diverges, so the typed seat encoding

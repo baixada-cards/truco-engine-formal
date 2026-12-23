@@ -1,3 +1,4 @@
+import TrucoRust
 import Truco.RustWire
 namespace Truco.VerifiedAction
 open Engine Lean
@@ -28,7 +29,7 @@ def render (cases : Cases) : String :=
     "    #[serde(rename = \"" ++ tag ++ "\")]\n    " ++ v.declaration ++ ",\n") ++
   "}\n\nimpl Action {\n    pub fn is_strategic(&self) -> bool {\n        !matches!(self, Self::ConcedeHand)\n    }\n}\n"
 
-def source := include_str "../../truco-engine/crates/truco-engine/src/actions.rs"
+def source := include_str (Truco.RustInputs.root / "crates/truco-engine/src/actions.rs")
 set_option maxRecDepth 5000 in
 theorem source_eq : source = render variants := by rfl
 

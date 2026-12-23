@@ -1,3 +1,4 @@
+import TrucoRust
 import Truco.SerdeDispatch
 import Truco.SerdeEnd
 

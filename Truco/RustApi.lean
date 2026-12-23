@@ -1,3 +1,4 @@
+import TrucoRust
 import Truco.RustSession
 
 /-! Typed ApiMatch wrappers. The inner Match's updated state and the returned
@@ -97,7 +98,7 @@ theorem current_call (g : Game) (v : g.valid) (a : Action) :
 /- The full wrapper module is a source witness. The meanings of Result
 propagation, method calls, and Rust assignment are those above.
 JSON serialization is still an external operation. -/
-def apiSource : String := include_str "../../truco-engine/crates/truco-engine/src/api.rs"
+def apiSource : String := include_str (Truco.RustInputs.root / "crates/truco-engine/src/api.rs")
 def apiWitness : String := r#"use serde::{Deserialize, Serialize};
 use serde_json::Value;
 

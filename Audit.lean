@@ -1,3 +1,4 @@
+import TrucoRust
 import Lean
 import Truco
 
@@ -109,27 +110,29 @@ import Truco
 #print axioms Truco.VerifiedBytes.source_action_eq
 #print axioms Truco.VerifiedBytes.handler_eq
 
+example : Truco.RustInputs.root = System.FilePath.mk (include_str ".lake/engine-path") := by rfl
+
 -- Re-read the source at audit time even when Lake reuses cached oleans.
-example : (include_str "../truco-engine/crates/truco-engine/src/actions.rs") =
+example : (include_str (Truco.RustInputs.root / "crates/truco-engine/src/actions.rs")) =
     Truco.VerifiedAction.source := by rfl
-example : (include_str "../truco-engine/crates/truco-engine/src/state.rs") =
+example : (include_str (Truco.RustInputs.root / "crates/truco-engine/src/state.rs")) =
     Truco.VerifiedSchema.stateSource := by rfl
-example : (include_str "../truco-engine/crates/truco-engine/src/match_types.rs") =
+example : (include_str (Truco.RustInputs.root / "crates/truco-engine/src/match_types.rs")) =
     Truco.VerifiedSchema.match_typesSource := by rfl
-example : (include_str "../truco-engine/crates/truco-engine/src/cards.rs") =
+example : (include_str (Truco.RustInputs.root / "crates/truco-engine/src/cards.rs")) =
     Truco.VerifiedRules.cardsSource := by rfl
 example : Truco.VerifiedRules.cardsSource = Truco.VerifiedSchema.cardsSource := by rfl
-example : (include_str "../truco-engine/crates/truco-engine/src/rules.rs") =
+example : (include_str (Truco.RustInputs.root / "crates/truco-engine/src/rules.rs")) =
     Truco.VerifiedRulesScore.rulesSource := by rfl
-example : (include_str "../truco-engine/crates/truco-engine/src/lib.rs") =
+example : (include_str (Truco.RustInputs.root / "crates/truco-engine/src/lib.rs")) =
     Truco.VerifiedRulesScore.libSource := by rfl
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 10000000 in
 example : Truco.VerifiedDispatch.parseProgram
-    (include_str "../truco-engine/crates/truco-engine/src/engine.rs") =
+    (include_str (Truco.RustInputs.root / "crates/truco-engine/src/engine.rs")) =
     some Truco.VerifiedDispatch.actualProgram := by decide
 
-example : (include_str "../truco-engine/crates/truco-engine/src/engine.rs") =
+example : (include_str (Truco.RustInputs.root / "crates/truco-engine/src/engine.rs")) =
     Truco.VerifiedDispatch.engineSource := by rfl
 example : Truco.VerifiedOffer.librarySource = Truco.VerifiedRulesScore.libSource := by rfl
 #print axioms Truco.VerifiedValidator.compile_correct
@@ -165,7 +168,7 @@ example : valueDe = (include_str ".lake/serde_json/src/value/de.rs") := by rfl
 example : numberSource = (include_str ".lake/serde_json/src/number.rs") := by rfl
 example : coreImpl = (include_str ".lake/serde_core/src/de/impls.rs") := by rfl
 example : coreVisitor = (include_str ".lake/serde_core/src/de/mod.rs") := by rfl
-example : lockSource = (include_str "../truco-engine/Cargo.lock") := by rfl
+example : lockSource = (include_str (Truco.RustInputs.root / "Cargo.lock")) := by rfl
 example : oracleSource = (include_str "oracle.rs") := by rfl
 end
 
@@ -206,11 +209,11 @@ example : Truco.SerdeVisitor.valueSource = Truco.SerdeInteger.Sources.valueDe :=
 #print axioms Truco.RustSession.new_session
 #print axioms Truco.RustApi.source_start
 #print axioms Truco.RustApi.source_current
-example : Truco.RustLifecycle.engineSource = (include_str "../truco-engine/crates/truco-engine/src/engine.rs") := by rfl
-example : Truco.RustLifecycle.matchSource = (include_str "../truco-engine/crates/truco-engine/src/game_match.rs") := by rfl
-example : Truco.RustViews.Source.matchSource = (include_str "../truco-engine/crates/truco-engine/src/game_match.rs") := by rfl
-example : Truco.RustHandImport.validationSource = (include_str "../truco-engine/crates/truco-engine/src/validation.rs") := by rfl
-example : Truco.RustApi.apiSource = (include_str "../truco-engine/crates/truco-engine/src/api.rs") := by rfl
+example : Truco.RustLifecycle.engineSource = (include_str (Truco.RustInputs.root / "crates/truco-engine/src/engine.rs")) := by rfl
+example : Truco.RustLifecycle.matchSource = (include_str (Truco.RustInputs.root / "crates/truco-engine/src/game_match.rs")) := by rfl
+example : Truco.RustViews.Source.matchSource = (include_str (Truco.RustInputs.root / "crates/truco-engine/src/game_match.rs")) := by rfl
+example : Truco.RustHandImport.validationSource = (include_str (Truco.RustInputs.root / "crates/truco-engine/src/validation.rs")) := by rfl
+example : Truco.RustApi.apiSource = (include_str (Truco.RustInputs.root / "crates/truco-engine/src/api.rs")) := by rfl
 
 #print axioms Truco.HelperAudit.seat_encoding
 #print axioms Truco.HelperAudit.score
@@ -236,8 +239,8 @@ example : Truco.RustApi.apiSource = (include_str "../truco-engine/crates/truco-e
 #print axioms Truco.AuditContract.fresh
 #print axioms Truco.AuditContract.restored
 example : Truco.MoveAudit.HandStores.validationSource =
-    (include_str "../truco-engine/crates/truco-engine/src/validation.rs") := by rfl
-example : Truco.HelperAudit.errorSource = (include_str "../truco-engine/crates/truco-engine/src/error.rs") := by rfl
+    (include_str (Truco.RustInputs.root / "crates/truco-engine/src/validation.rs")) := by rfl
+example : Truco.HelperAudit.errorSource = (include_str (Truco.RustInputs.root / "crates/truco-engine/src/error.rs")) := by rfl
 
 #print axioms Truco.ReviewedSession.construct_eq
 #print axioms Truco.ReviewedSession.hand_eq
@@ -277,7 +280,8 @@ run_cmd do
   let mut names := #[]
   for (name, info) in env.constants do
     if let some idx := env.getModuleIdxFor? name then
-      if !info.isUnsafe && (`Truco).isPrefixOf env.header.moduleNames[idx.toNat]! then
+      let mod := env.header.moduleNames[idx.toNat]!
+      if !info.isUnsafe && (mod == `TrucoRust || (`Truco).isPrefixOf mod) then
         names := names.push name
   if names.isEmpty then throwError "No Truco declarations to audit"
   let (_, s) := ((names.forM CollectAxioms.collect).run env).run {}

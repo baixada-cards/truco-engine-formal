@@ -1,3 +1,4 @@
+import TrucoRust
 import Truco.RustLifecycle
 
 /-! Exact method witnesses for the hand constructor and match lifecycle in the
@@ -12,8 +13,8 @@ namespace Truco.RustLifecycle
 open Engine RustTransitionModel
 open Truco.VerifiedPlay (MethodWitness)
 
-def engineSource : String := include_str "../../truco-engine/crates/truco-engine/src/engine.rs"
-def matchSource : String := include_str "../../truco-engine/crates/truco-engine/src/game_match.rs"
+def engineSource : String := include_str (Truco.RustInputs.root / "crates/truco-engine/src/engine.rs")
+def matchSource : String := include_str (Truco.RustInputs.root / "crates/truco-engine/src/game_match.rs")
 
 def reviewEngineNewHand : MethodWitness :=
   ⟨1021, "\n    pub fn new_hand(\n        dealer: Player,\n        score: Score,\n        turnup: Turnup,\n        hands: Hands,\n    ) -> Result<Self, EngineError> {\n",
